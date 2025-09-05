@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>八字排盘工具</title>
+  <style>
+    body { font-family: "Microsoft YaHei", sans-serif; background:#f9f9f9; color:#333; padding:20px; }
+    h1 { text-align:center; }
+    .card { background:#fff; border-radius:12px; padding:20px; margin:20px auto; max-width:600px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+    label { display:block; margin-top:10px; }
+    input, select { width:100%; padding:8px; margin-top:5px; border-radius:6px; border:1px solid #ccc; }
+    button { margin-top:15px; padding:10px; width:100%; border:none; border-radius:8px; background:#4CAF50; color:#fff; font-size:16px; cursor:pointer; }
+    button:hover { background:#45a049; }
+    pre { background:#f4f4f4; padding:15px; border-radius:8px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>八字排盘工具</h1>
+  <div class="card">
+    <label>姓名：</label>
+    <input type="text" id="name" placeholder="请输入姓名">
+    
+    <label>出生日期（阳历）：</label>
+    <input type="date" id="birthdate">
+    
+    <label>出生时间：</label>
+    <input type="time" id="birthtime">
+    
+    <label>性别：</label>
+    <select id="gender">
+      <option value="男">男</option>
+      <option value="女">女</option>
+    </select>
+    
+    <button onclick="generateBazi()">生成八字</button>
+  </div>
+
+  <div class="card">
+    <h2>排盘结果</h2>
+    <pre id="result">请先输入信息，然后点击生成。</pre>
+  </div>
+
+<script>
+// 天干地支数据
+const heavenlyStems = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const earthlyBranches = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const fiveElements = { "甲":"木","乙":"木","丙":"火","丁":"火","戊":"土","己":"土","庚":"金","辛":"金","壬":"水","癸":"水" };
+
+// 简化八字排盘算法
+function generateBazi(){
+  const name = document.getElementById("name").value || "某人";
+  const birthdate = document.getElementById("birthdate").value;
+  const birthtime = document.getElementById("birthtime").value;
+  const gender = document.getElementById("gender").value;
+
+  if(!birthdate || !birthtime){
+    alert("请完整输入出生日期和时间！");
+    return;
+  }
+
+  const date = new Date(birthdate + "T" + birthtime);
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hour = date.getHours();
+
+  // 年柱
+  const yearStem = heavenlyStems[(year - 4) % 10];
+  const yearBranch = earthlyBranches[(year - 4) % 12];
+  // 月柱（简化算法）
+  const monthStem = heavenlyStems[( (year*12 + month) ) % 10];
+  const monthBranch = earthlyBranches[(month+1) % 12];
+  // 日柱
+  const dayStem = heavenlyStems[(year*month*day) % 10];
+  const dayBranch = earthlyBranches[(year+month+day) % 12];
+  // 时柱
+  const hourIndex = Math.floor((hour+1)/2) % 12;
+  const hourStem = heavenlyStems[(day + hourIndex) % 10];
+  const hourBranch = earthlyBranches[hourIndex];
+
+  // 五行统计
+  let allStems = [yearStem, monthStem, dayStem, hourStem];
+  let elements = allStems.map(s => fiveElements[s]);
+  let count = {木:0,火:0,土:0,金:0,水:0};
+  elements.forEach(e => count[e]++);
+
+  let result = `姓名：${name}\n性别：${gender}\n出生：${birthdate} ${birthtime}\n\n`;
+  result += `八字：\n${yearStem}${yearBranch}  ${monthStem}${monthBranch}  ${dayStem}${dayBranch}  ${hourStem}${hourBranch}\n\n`;
+  result += `五行分布：\n木：${count["木"]} 火：${count["火"]} 土：${count["土"]} 金：${count["金"]} 水：${count["水"]}\n\n`;
+
+  result += `十神简析（基于日主 ${dayStem}）：\n【示例版】此处可扩展详细十神分析。\n\n`;
+  result += `事业运：偏向 ${count["木"]>1 ? "文职/规划" : "技术/实业"}。\n`;
+  result += `财运：${count["金"]>1 ? "财星较旺，善理财" : "财星偏弱，宜稳健"}。\n`;
+  result += `婚姻：${gender==="男" ? "宜温柔型伴侣" : "宜稳重型伴侣"}。\n`;
+  result += `健康：注意 ${count["水"]===0 ? "肾脏、泌尿系统" : "肝胆/消化系统"}。\n`;
+
+  document.getElementById("result").innerText = result;
+}
+</script>
+</body>
+</html>
